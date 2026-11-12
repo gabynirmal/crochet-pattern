@@ -1,84 +1,45 @@
-"use client";
-
-import {
-  Box,
-  Button,
-  NumberInput,
-  Flex,
-  Grid,
-  Text,
-  Input,
-} from "@chakra-ui/react";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Box, Grid, Heading, Text } from "@chakra-ui/react";
+import Link from "next/link";
+import { Container } from "@/components/ui/Container";
+import PatternGrid from "@/components/ui/PatternGrid";
+import { StartPatternLink } from "@/components/ui/StartPatternLink";
 
 export default function Home() {
-  const defaultStitches = "30";
-  const [cols, setCols] = useState(defaultStitches);
-  const [rows, setRows] = useState(defaultStitches);
-  const [name, setName] = useState("");
-  const router = useRouter();
-
-  const handleCreateChart = () => {
-    if (!name) {
-      alert("Please enter a project name");
-      return;
-    }
-
-    const chartName = encodeURIComponent(name);
-    const fullPath = `/charts/${chartName}?rows=${rows}&cols=${cols}&name=${chartName}`;
-
-    router.push(fullPath);
-  };
-
   return (
-    <Box>
-      <Flex
-        width="100vw"
-        height="100vh"
-        as="main"
-        direction="column"
-        justifyContent="center"
+    <Container py={{ base: "8", md: "16" }}>
+      <Grid
+        gridTemplateColumns={{ base: "1fr", md: "1.1fr 0.9fr" }}
+        gap={{ base: "10", md: "16" }}
         alignItems="center"
-        gap="18px"
       >
-        <Grid templateColumns="repeat(2, 1fr)" gap="18px">
-          <Box>
-            <Text>Row</Text>
-            <NumberInput.Root
-              width="100px"
-              size="lg"
-              min={1}
-              value={rows}
-              onValueChange={(details) => setRows(details.value)}
-            >
-              <NumberInput.Control />
-              <NumberInput.Input />
-            </NumberInput.Root>
-          </Box>
-          <Box>
-            <Text>Col</Text>
-            <NumberInput.Root
-              width="100px"
-              size="lg"
-              min={1}
-              value={cols}
-              onValueChange={(details) => setCols(details.value)}
-            >
-              <NumberInput.Control />
-              <NumberInput.Input />
-            </NumberInput.Root>
-          </Box>
-        </Grid>
-        <Input
-          placeholder="Project Name"
-          width="200px"
-          size="lg"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <Button onClick={handleCreateChart}>Create Chart</Button>
-      </Flex>
-    </Box>
+        <Box>
+          <Heading
+            as="h1"
+            color="var(--emphasis)"
+            fontWeight="semibold"
+            fontSize={{ base: "4xl", md: "6xl" }}
+            lineHeight="1.05"
+            letterSpacing="-0.02em"
+          >
+            Design crochet patterns on a grid.
+          </Heading>
+          <Text mt="6" fontSize={{ base: "lg", md: "xl" }} maxW="34ch">
+            Chart your colors one stitch per square and get row-by-row
+            instructions
+          </Text>
+          <Text mt="6">
+            <StartPatternLink>Start a pattern</StartPatternLink>
+            <Box as="span" mx="4" opacity={0.5}>
+              or
+            </Box>
+            <Link className="text-link" href="/patterns">
+              Open my patterns
+            </Link>
+          </Text>
+        </Box>
+
+        <PatternGrid />
+      </Grid>
+    </Container>
   );
 }

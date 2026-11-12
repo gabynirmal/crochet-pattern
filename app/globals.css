@@ -1,26 +1,132 @@
-@import "tailwindcss";
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Warm cream base with dark burgundy text & olive green headers */
+  --background: #f5eedf;
+  --foreground: #4a1228; /* Deep Magenta / Burgundy */
+  --emphasis: #556b2f; /* Olive Green */
+
+  /* Icon / Link Hover Tones */
+  --link-hover: rgba(74, 18, 40, 0.75);
+  --link-hover-opp: rgba(107, 128, 70, 0.75);
+  --nav-hover: var(--link-hover);
+
+  /* Derived surfaces. These were referenced by PatternGrid but not defined.
+     color-mix keeps them correct in both themes with no dark override. */
+  --surface: color-mix(in srgb, var(--foreground) 5%, var(--background));
+  --line: color-mix(in srgb, var(--foreground) 16%, transparent);
+
+  /* Type */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Layout */
+  --page-max: 1100px;
+  --page-gutter: clamp(1.25rem, 5vw, 3rem);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root.dark {
+  /* Neutral near-black base so it never tints the colors in a pattern */
+  --background: #141414;
+  --foreground: #e6e6e6;
+  --emphasis: #8a9a5b; /* Olive accent for headings and links */
+  --nav-hover: rgba(230, 230, 230, 0.6);
+
+  --link-hover: rgba(230, 230, 230, 0.85);
+  --link-hover-opp: rgba(230, 230, 230, 0.75);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease !important;
+}
+
+::selection {
+  background: var(--emphasis);
+  color: var(--background);
+}
+
+a.text-link {
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--foreground);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+a.text-link:hover {
+  color: var(--emphasis);
+  text-decoration-color: currentColor;
+}
+
+a.text-link:focus-visible {
+  outline: 2px solid var(--emphasis);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none !important;
+  }
+}
+
+dialog.choice-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(560px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+dialog.choice-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+dialog.choice-dialog[open] {
+  animation: choice-in 0.18s ease-out;
+}
+
+@keyframes choice-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.choice-dialog[open] {
+    animation: none;
+  }
 }
