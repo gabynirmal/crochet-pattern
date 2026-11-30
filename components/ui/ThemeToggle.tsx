@@ -1,21 +1,28 @@
 "use client";
 
-import { Box } from "@chakra-ui/react";
+import { Button } from "@chakra-ui/react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
 
   // Render a same-size placeholder until mounted to avoid hydration mismatch.
   const isDark = mounted && resolvedTheme === "dark";
   const label = isDark ? "Light mode" : "Dark mode";
 
   return (
-    <Box
-      as="button"
+    <Button
+      unstyled
       fontSize="sm"
       minW="5.5rem"
       textAlign="right"
@@ -32,6 +39,6 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
       {mounted ? label : "\u00A0"}
-    </Box>
+    </Button>
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 
-import { Box, Flex } from "@chakra-ui/react";
+import { chakra } from "@chakra-ui/react";
 import Link from "next/link";
+
+const NavLink = chakra(Link);
 import { usePathname } from "next/navigation";
 import { site } from "@/lib/site";
 import { Container } from "./Container";
@@ -18,27 +20,27 @@ export function SiteNav() {
   const wide = CREATE_PATHS.some((p) => pathname.startsWith(p));
 
   return (
-    <Box as="header" py="6">
+    <chakra.header py="6">
       <Container maxW={wide ? "none" : "var(--page-max)"}>
-        <Flex
-          as="nav"
+        <chakra.nav
           aria-label="Main"
-          align="center"
-          justify="space-between"
+          display="flex"
+          alignItems="center"
+          justifyContent="space-between"
           gap="6"
-          wrap="wrap"
+          flexWrap="wrap"
         >
           <Link href="/" style={{ fontWeight: 600, color: "var(--emphasis)" }}>
             {site.name}
           </Link>
 
-          <Flex
-            as="ul"
+          <chakra.ul
+            display="flex"
             listStyleType="none"
             m="0"
             p="0"
             gap={{ base: "4", md: "7" }}
-            wrap="wrap"
+            flexWrap="wrap"
           >
             {site.nav.map((item) => {
               const isCreate = item.href === "/create";
@@ -48,8 +50,7 @@ export function SiteNav() {
                   pathname.startsWith(`${item.href}/`);
               return (
                 <li key={item.href}>
-                  <Box
-                    as={Link}
+                  <NavLink
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     aria-haspopup={isCreate ? "dialog" : undefined}
@@ -75,15 +76,15 @@ export function SiteNav() {
                     }}
                   >
                     {item.label}
-                  </Box>
+                  </NavLink>
                 </li>
               );
             })}
-          </Flex>
+          </chakra.ul>
 
           <ThemeToggle />
-        </Flex>
+        </chakra.nav>
       </Container>
-    </Box>
+    </chakra.header>
   );
 }

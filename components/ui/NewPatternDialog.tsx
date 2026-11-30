@@ -1,7 +1,9 @@
 "use client";
 
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Text, chakra } from "@chakra-ui/react";
 import Link from "next/link";
+
+const OptionLink = chakra(Link);
 import {
   createContext,
   useCallback,
@@ -35,8 +37,7 @@ function Option({
   onClick: () => void;
 }) {
   return (
-    <Box
-      as={Link}
+    <OptionLink
       href={href}
       onClick={onClick}
       flex="1"
@@ -61,7 +62,7 @@ function Option({
       <Text fontSize="sm" opacity={0.7}>
         {text}
       </Text>
-    </Box>
+    </OptionLink>
   );
 }
 
@@ -118,8 +119,8 @@ export function NewPatternProvider({
             >
               How do you want to start?
             </Text>
-            <Box
-              as="button"
+            <Button
+              unstyled
               aria-label="Close"
               onClick={close}
               boxSize="32px"
@@ -133,7 +134,7 @@ export function NewPatternProvider({
               }}
             >
               ×
-            </Box>
+            </Button>
           </Flex>
 
           <Flex direction={{ base: "column", sm: "row" }} gap="4">

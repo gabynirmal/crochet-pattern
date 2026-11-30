@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Flex, Grid, Heading, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Grid, Heading, Text } from "@chakra-ui/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Container } from "@/components/ui/Container";
@@ -11,7 +11,11 @@ import { deletePattern, listPatterns } from "@/lib/storage";
 
 export default function MyPatterns() {
   const [items, setItems] = useState<Pattern[] | null>(null);
-  useEffect(() => setItems(listPatterns()), []);
+  useEffect(() => {
+    // Load browser-only storage after hydration to keep server and client markup aligned.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setItems(listPatterns());
+  }, []);
 
   const remove = (p: Pattern) => {
     if (!confirm(`Delete “${p.title}”? This can’t be undone.`)) return;
@@ -63,8 +67,8 @@ export default function MyPatterns() {
                 <Link className="text-link" href={`/create/${p.id}`}>
                   Edit
                 </Link>
-                <Box
-                  as="button"
+                <Button
+                  unstyled
                   fontWeight="medium"
                   textDecoration="underline"
                   textUnderlineOffset="5px"
@@ -73,7 +77,7 @@ export default function MyPatterns() {
                   onClick={() => remove(p)}
                 >
                   Delete
-                </Box>
+                </Button>
               </Flex>
             </Box>
           ))}

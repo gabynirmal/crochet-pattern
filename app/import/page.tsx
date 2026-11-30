@@ -1,10 +1,11 @@
 "use client";
 
-import { Box, Flex, Grid, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Grid, Slider, Text, chakra } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { GridPreview } from "@/components/ui/GridPreview";
+import Image from "next/image";
 import {
   loadSource,
   quantizeSample,
@@ -64,21 +65,24 @@ function SliderField({
           {value}
         </Text>
       </Flex>
-      <Box
-        as="input"
+
+      <Slider.Root
         id={id}
-        type="range"
         min={min}
         max={max}
         step={1}
-        value={value}
+        value={[value]}
         disabled={disabled}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-          onChange(Number(e.target.value))
-        }
+        onValueChange={(details) => onChange(details.value[0])}
         w="full"
-        accentColor="var(--emphasis)"
-      />
+      >
+        <Slider.Control>
+          <Slider.Track>
+            <Slider.Range bg="var(--emphasis)" />
+          </Slider.Track>
+          <Slider.Thumb index={0} borderColor="var(--emphasis)" />
+        </Slider.Control>
+      </Slider.Root>
     </Box>
   );
 }
@@ -203,24 +207,34 @@ export default function ImportPage() {
             <>
               <Flex gap="4" align="center">
                 <Box
-                  as="img"
-                  src={url}
-                  alt="Your photo"
                   boxSize="72px"
-                  objectFit="cover"
                   borderRadius="12px"
                   border="1px solid var(--line)"
+                  overflow="hidden"
                   flexShrink={0}
-                />
-                <Box
-                  as="button"
+                >
+                  <Image
+                    src={url}
+                    alt="Your photo"
+                    width={72}
+                    height={72}
+                    unoptimized
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                </Box>
+                <Button
+                  unstyled
                   {...textButton}
                   fontSize="sm"
                   textAlign="left"
                   onClick={() => fileInput.current?.click()}
                 >
                   Choose a different photo
-                </Box>
+                </Button>
               </Flex>
 
               <SliderField
@@ -240,9 +254,9 @@ export default function ImportPage() {
                 disabled={locked}
                 onChange={setHeight}
               />
-              <Flex
-                as="label"
-                align="center"
+              <chakra.label
+                display="flex"
+                alignItems="center"
                 gap="2"
                 fontSize="sm"
                 cursor="pointer"
@@ -253,7 +267,7 @@ export default function ImportPage() {
                   onChange={(e) => toggleLock(e.target.checked)}
                 />
                 Keep the photo’s proportions
-              </Flex>
+              </chakra.label>
 
               <SliderField
                 id="colors"
@@ -269,19 +283,19 @@ export default function ImportPage() {
                   <Text fontSize="sm" mb="2" opacity={0.7}>
                     Colors in this pattern
                   </Text>
-                  <Flex
-                    as="ul"
+                  <chakra.ul
+                    display="flex"
+                    flexDirection="column"
                     listStyleType="none"
                     m="0"
                     p="0"
-                    direction="column"
                     gap="2"
                   >
                     {result.palette.map((c, i) => (
-                      <Flex
-                        as="li"
+                      <chakra.li
                         key={c.hex}
-                        align="center"
+                        display="flex"
+                        alignItems="center"
                         gap="3"
                         fontSize="sm"
                       >
@@ -296,15 +310,15 @@ export default function ImportPage() {
                         <Text ml="auto" opacity={0.7}>
                           {result.counts[i]}
                         </Text>
-                      </Flex>
+                      </chakra.li>
                     ))}
-                  </Flex>
+                  </chakra.ul>
                 </Box>
               )}
 
               <Box>
-                <Box
-                  as="button"
+                <Button
+                  unstyled
                   onClick={create}
                   bgColor="var(--emphasis)"
                   color="var(--background)"
@@ -320,7 +334,7 @@ export default function ImportPage() {
                   }}
                 >
                   Create pattern
-                </Box>
+                </Button>
                 <Text mt="3" fontSize="sm" opacity={0.7} maxW="30ch">
                   You can change any square afterwards in the editor.
                 </Text>
@@ -395,15 +409,16 @@ export default function ImportPage() {
               p="4"
             >
               <Box>
-                <Box
-                  as="button"
+                <Button
+                  unstyled
                   {...textButton}
                   fontSize="xl"
                   disabled={busy}
+                  cursor={busy ? "not-allowed" : "pointer"}
                   onClick={() => fileInput.current?.click()}
                 >
                   {busy ? "Reading photo…" : "Choose a photo"}
-                </Box>
+                </Button>
                 <Text mt="3" opacity={0.7}>
                   or drop one here
                 </Text>

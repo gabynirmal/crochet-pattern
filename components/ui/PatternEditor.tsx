@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Flex, Grid, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Grid, Input, Text } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -57,7 +57,6 @@ function DimInput({
   onCommit: (n: number) => void;
 }) {
   const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
 
   const parse = (s: string) => {
     const n = Math.round(Number(s));
@@ -89,8 +88,8 @@ function DimInput({
           {label}
         </Text>
       </label>
-      <Box
-        as="input"
+      <Input
+        unstyled
         id={id}
         type="number"
         inputMode="numeric"
@@ -99,7 +98,7 @@ function DimInput({
         value={draft}
         onChange={onChange}
         onBlur={onBlur}
-        onKeyDown={(e: React.KeyboardEvent) =>
+        onKeyDown={(e) =>
           e.key === "Enter" && (e.target as HTMLInputElement).blur()
         }
         {...fieldProps}
@@ -120,6 +119,8 @@ export function PatternEditor({ id }: { id?: string }) {
   useEffect(() => {
     if (!id) return;
     const found = getPattern(id);
+    // This is a browser-only localStorage read; hydration starts from a blank pattern.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (found) setP(found);
     else setStatus("That pattern wasn’t found on this device.");
   }, [id]);
@@ -253,25 +254,25 @@ export function PatternEditor({ id }: { id?: string }) {
                 Pattern name
               </Text>
             </label>
-            <Box
-              as="input"
+            <Input
+              unstyled
               id="title"
               value={p.title}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setP({ ...p, title: e.target.value })
-              }
+              onChange={(e) => setP({ ...p, title: e.target.value })}
               {...fieldProps}
             />
           </Box>
 
           <Flex gap="3">
             <DimInput
+              key={p.width}
               id="width"
               label="Stitches wide"
               value={p.width}
               onCommit={(n) => changeDims(n, p.height)}
             />
             <DimInput
+              key={p.height}
               id="height"
               label="Rows tall"
               value={p.height}
@@ -291,8 +292,8 @@ export function PatternEditor({ id }: { id?: string }) {
               align="center"
             >
               {p.palette.map((c, i) => (
-                <Box
-                  as="button"
+                <Button
+                  unstyled
                   key={i}
                   aria-label={`${c.name}, ${c.hex}`}
                   aria-pressed={tool === i + 1}
@@ -308,26 +309,24 @@ export function PatternEditor({ id }: { id?: string }) {
                 />
               ))}
               {p.palette.length < MAX_COLORS && (
-                <Box
-                  as="button"
+                <Button
+                  unstyled
                   aria-label="Add a color"
                   {...textButton}
                   fontSize="sm"
                   onClick={addColor}
                 >
                   Add
-                </Box>
+                </Button>
               )}
             </Flex>
             <Flex mt="3" align="center" gap="3">
-              <Box
-                as="input"
+              <Input
+                unstyled
                 type="color"
                 aria-label="Change selected color"
                 value={selected.hex}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  updateColor({ hex: e.target.value })
-                }
+                onChange={(e) => updateColor({ hex: e.target.value })}
                 boxSize="36px"
                 flexShrink={0}
                 p="0"
@@ -335,37 +334,35 @@ export function PatternEditor({ id }: { id?: string }) {
                 bg="transparent"
                 cursor="pointer"
               />
-              <Box
-                as="input"
+              <Input
+                unstyled
                 aria-label="Yarn color name"
                 value={selected.name}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  updateColor({ name: e.target.value })
-                }
+                onChange={(e) => updateColor({ name: e.target.value })}
                 {...fieldProps}
               />
             </Flex>
           </Box>
 
           <Flex gap="5" wrap="wrap">
-            <Box
-              as="button"
+            <Button
+              unstyled
               {...textButton}
               onClick={undo}
               disabled={!past.length}
             >
               Undo
-            </Box>
-            <Box
-              as="button"
+            </Button>
+            <Button
+              unstyled
               {...textButton}
               onClick={redo}
               disabled={!future.length}
             >
               Redo
-            </Box>
-            <Box
-              as="button"
+            </Button>
+            <Button
+              unstyled
               {...textButton}
               onClick={() => {
                 pushHistory();
@@ -376,12 +373,12 @@ export function PatternEditor({ id }: { id?: string }) {
               }}
             >
               Clear
-            </Box>
+            </Button>
           </Flex>
 
           <Box>
-            <Box
-              as="button"
+            <Button
+              unstyled
               {...textButton}
               onClick={fillEmpty}
               disabled={!unfilled}
@@ -389,16 +386,16 @@ export function PatternEditor({ id }: { id?: string }) {
             >
               Fill empty squares with {selected.name}
               {unfilled ? ` (${unfilled})` : ""}
-            </Box>
+            </Button>
           </Box>
 
           <Flex gap="5" wrap="wrap">
-            <Box as="button" {...textButton} onClick={save}>
+            <Button unstyled {...textButton} onClick={save}>
               Save pattern
-            </Box>
-            <Box as="button" {...textButton} onClick={exportPng}>
+            </Button>
+            <Button unstyled {...textButton} onClick={exportPng}>
               Download PNG
-            </Box>
+            </Button>
           </Flex>
 
           <Text
@@ -411,8 +408,8 @@ export function PatternEditor({ id }: { id?: string }) {
             {status}
           </Text>
 
-          <Box
-            as="button"
+          <Button
+            unstyled
             {...textButton}
             display="inline-flex"
             alignItems="center"
@@ -434,7 +431,7 @@ export function PatternEditor({ id }: { id?: string }) {
             >
               <path d="M3 6l5 5 5-5" />
             </svg>
-          </Box>
+          </Button>
         </Flex>
 
         {/* ---------- Grid (right) ---------- */}

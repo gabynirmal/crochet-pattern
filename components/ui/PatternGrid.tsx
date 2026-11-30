@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Text } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
 
 const SIZE = 12;
@@ -143,8 +143,8 @@ export default function PatternGrid() {
       <Flex mt="4" justify="space-between" align="center" gap="4">
         <Flex gap="3" role="group" aria-label="Stitch color">
           {PALETTE.map((swatch, i) => (
-            <Box
-              as="button"
+            <Button
+              unstyled
               key={swatch.label}
               aria-label={swatch.label}
               aria-pressed={tool === i + 1}
@@ -159,16 +159,20 @@ export default function PatternGrid() {
           ))}
         </Flex>
         <Flex gap="5">
-          <Box
-            as="button"
+          <Button
+            unstyled
             {...textButtonProps}
             onClick={() => setCells(STARTER)}
           >
             Reset
-          </Box>
-          <Box as="button" {...textButtonProps} onClick={() => setCells(EMPTY)}>
+          </Button>
+          <Button
+            unstyled
+            {...textButtonProps}
+            onClick={() => setCells(EMPTY)}
+          >
             Clear
-          </Box>
+          </Button>
         </Flex>
       </Flex>
 

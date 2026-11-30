@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Box, Flex, Text, Button, Slider, chakra } from "@chakra-ui/react";
 import { useTheme } from "next-themes";
 import {
   useCallback,
@@ -134,8 +134,7 @@ export function GridCanvas({
   const sizerH = Math.max(contentH, vp.h);
 
   // Always-current values for handlers that outlive a single render.
-  const latest = useRef<Latest>({} as Latest);
-  latest.current = {
+  const latest = useRef<Latest>({
     width,
     height,
     cells,
@@ -147,9 +146,11 @@ export function GridCanvas({
     vp,
     zoom: z,
     maxZoom,
-  };
+  });
 
   useEffect(() => {
+    // Keep the stored zoom within the newly available range after a resize.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (zoom > maxZoom) setZoom(maxZoom);
   }, [zoom, maxZoom]);
 
@@ -279,6 +280,19 @@ export function GridCanvas({
   }, []);
 
   useIsoLayoutEffect(() => {
+    latest.current = {
+      width,
+      height,
+      cells,
+      palette,
+      tool,
+      cell,
+      offsetX,
+      offsetY,
+      vp,
+      zoom: z,
+      maxZoom,
+    };
     const el = scroller.current;
     if (el && focal.current) {
       const f = focal.current;
@@ -466,51 +480,58 @@ export function GridCanvas({
         fontSize="sm"
         flexShrink={0}
       >
-        <Box
-          as="button"
+        <Button
+          unstyled
+          type="button"
           aria-label="Zoom out"
           {...roundButton}
           disabled={z <= MIN_ZOOM}
           onClick={() => zoomTo(z / 1.25)}
         >
           −
-        </Box>
-        <Box
-          as="input"
-          type="range"
-          aria-label="Zoom"
+        </Button>
+
+        <Slider.Root
           min={0}
           max={1000}
           step={1}
-          value={sliderValue}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            zoomTo(sliderToZoom(Number(e.target.value), maxZoom))
+          value={[sliderValue]}
+          onValueChange={(details) =>
+            zoomTo(sliderToZoom(details.value[0], maxZoom))
           }
           flex="1"
           minW="80px"
           maxW="240px"
-          accentColor="var(--emphasis)"
-        />
-        <Box
-          as="button"
+        >
+          <Slider.Control>
+            <Slider.Track>
+              <Slider.Range bg="var(--emphasis)" />
+            </Slider.Track>
+            <Slider.Thumb index={0} borderColor="var(--emphasis)" />
+          </Slider.Control>
+        </Slider.Root>
+
+        <Button
+          unstyled
+          type="button"
           aria-label="Zoom in"
           {...roundButton}
           disabled={z >= maxZoom}
           onClick={() => zoomTo(z * 1.25)}
         >
           +
-        </Box>
+        </Button>
         <Text minW="3.5em" opacity={0.7}>
           {Math.round(z * 100)}%
         </Text>
-        <Box as="button" {...textButton} onClick={() => zoomTo(1)}>
+        <Button unstyled {...textButton} onClick={() => zoomTo(1)}>
           Fit
-        </Box>
-        <Box as="button" {...textButton} onClick={() => setPan((v) => !v)}>
+        </Button>
+        <Button unstyled {...textButton} onClick={() => setPan((v) => !v)}>
           {pan ? "Switch to draw" : "Switch to pan"}
-        </Box>
+        </Button>
         <Text ml="auto" opacity={0.7} minW="9em" textAlign="right">
-          <Box as="span" ref={hover} />
+          <chakra.span ref={hover} />
         </Text>
       </Flex>
 

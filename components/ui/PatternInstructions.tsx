@@ -1,10 +1,9 @@
 "use client";
 
-import { Box, Flex, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Text, chakra } from "@chakra-ui/react";
 import { useMemo, useState, useDeferredValue } from "react";
 import {
   buildInstructions,
-  colorCounts,
   describeRuns,
   instructionsText,
   type Pattern,
@@ -22,10 +21,10 @@ const textButton = {
 
 export function PatternInstructions({
   pattern,
-  leftHanded,
+  leftHanded = false,
 }: {
   pattern: Pattern;
-  leftHanded: boolean;
+  leftHanded?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const shown = useDeferredValue(pattern);
@@ -59,16 +58,15 @@ export function PatternInstructions({
           <Text fontWeight="semibold" color="var(--emphasis)">
             Row-by-row instructions
           </Text>
-          <Box as="button" {...textButton} fontSize="sm" onClick={copy}>
+          <Button unstyled {...textButton} fontSize="sm" onClick={copy}>
             {copied ? "Copied" : "Copy as text"}
-          </Box>
+          </Button>
         </Flex>
         <Text fontSize="sm" opacity={0.7} mb="4" maxW="60ch">
           Row 1 is the bottom row of the chart. Each square is one stitch. Rows
           alternate direction for flat, back-and-forth work.
         </Text>
-        <Box
-          as="ol"
+        <chakra.ol
           listStyleType="none"
           m="0"
           p="0"
@@ -79,8 +77,7 @@ export function PatternInstructions({
           bgColor="var(--surface)"
         >
           {rows.map((r) => (
-            <Box
-              as="li"
+            <chakra.li
               key={r.row}
               px="4"
               py="3"
@@ -89,14 +86,14 @@ export function PatternInstructions({
             >
               <Text fontWeight="medium">
                 Row {r.row}{" "}
-                <Box as="span" fontWeight="normal" opacity={0.6} fontSize="sm">
+                <chakra.span fontWeight="normal" opacity={0.6} fontSize="sm">
                   ({r.direction})
-                </Box>
+                </chakra.span>
               </Text>
               <Text fontSize="sm">{describeRuns(shown, r.runs)}</Text>
-            </Box>
+            </chakra.li>
           ))}
-        </Box>
+        </chakra.ol>
       </Box>
     </Flex>
   );
