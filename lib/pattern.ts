@@ -29,7 +29,7 @@ export const PLAN_LIMITS = { free: 300, pro: 1000 } as const;
 export const MAX_DIM = PLAN_LIMITS.free;
 export const DEFAULT_W = 20;
 export const DEFAULT_H = 20;
-export const MAX_COLORS = 12;
+export const MAX_COLORS = 14;
 
 // Pattern colors are user data, so they are fixed hex values and do not flip
 // with light/dark mode (a pattern must look the same on every screen).

@@ -1,6 +1,15 @@
 "use client";
 
-import { Box, Flex, Text, Button, Slider, chakra } from "@chakra-ui/react";
+import {
+  Box,
+  Flex,
+  Text,
+  Button,
+  Slider,
+  IconButton,
+  chakra,
+} from "@chakra-ui/react";
+import { FaPlus, FaMinus, FaPen, FaEraser, FaHand } from "react-icons/fa6";
 import { useTheme } from "next-themes";
 import {
   useCallback,
@@ -25,6 +34,8 @@ import type { YarnColor } from "@/lib/pattern";
 
 const EMPTY = "rgba(128,128,128,0.2)";
 
+type InteractionMode = "draw" | "erase" | "pan";
+
 // Server rendering has no layout effects; fall back so React doesn't warn.
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -48,6 +59,9 @@ const roundButton = {
   fontSize: "lg",
   lineHeight: "1",
   transition: "background-color 0.2s ease",
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
   _hover: { bgColor: "var(--surface)" },
   _disabled: { opacity: 0.4, cursor: "not-allowed" },
   _focusVisible: { outline: "2px solid var(--emphasis)", outlineOffset: "3px" },
@@ -97,7 +111,7 @@ export function GridCanvas({
 
   const [vp, setVp] = useState({ w: 0, h: 0 });
   const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState(false);
+  const [mode, setMode] = useState<InteractionMode>("draw");
 
   // A stroke paints into a private copy, and is committed once when you let go.
   const stroke = useRef<{
@@ -147,12 +161,32 @@ export function GridCanvas({
     zoom: z,
     maxZoom,
   });
+  useIsoLayoutEffect(() => {
+    latest.current = {
+      width,
+      height,
+      cells,
+      palette,
+      tool,
+      cell,
+      offsetX,
+      offsetY,
+      vp,
+      zoom: z,
+      maxZoom,
+    };
+  });
 
   useEffect(() => {
     // Keep the stored zoom within the newly available range after a resize.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (zoom > maxZoom) setZoom(maxZoom);
   }, [zoom, maxZoom]);
+
+  // Switch back to draw mode when a yarn tool is selected.
+  useEffect(() => {
+    setMode("draw");
+  }, [tool]);
 
   // ---- drawing ----
   const draw = useCallback(() => {
@@ -405,7 +439,7 @@ export function GridCanvas({
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const el = scroller.current;
-    if (pan) {
+    if (mode === "pan") {
       // Mouse/pen: drag to scroll. Touch scrolls natively (see touch-action below).
       if (e.pointerType !== "touch" && el) {
         panDrag.current = {
@@ -425,10 +459,9 @@ export function GridCanvas({
     if (!hit) return;
     const L = latest.current;
     const work = L.cells.slice();
-    const i = hit[1] * L.width + hit[0];
     stroke.current = {
       id: e.pointerId,
-      mode: work[i] === L.tool ? 0 : L.tool, // same color again erases
+      mode: mode === "erase" ? 0 : L.tool,
       work,
       last: null,
       changed: false,
@@ -470,66 +503,111 @@ export function GridCanvas({
 
   return (
     <Flex direction="column" flex="1" minH="0">
-      {/* Zoom controls: these only affect the grid below, not the page */}
+      {/* Zoom & tool controls: these only affect the grid below, not the page */}
       <Flex
         align="center"
-        gap="3"
+        gap="6"
         mb="2"
-        px="1"
         wrap="wrap"
         fontSize="sm"
         flexShrink={0}
       >
-        <Button
-          unstyled
-          type="button"
-          aria-label="Zoom out"
-          {...roundButton}
-          disabled={z <= MIN_ZOOM}
-          onClick={() => zoomTo(z / 1.25)}
-        >
-          −
-        </Button>
+        <Flex gap={3} justifyContent="center" alignItems={"center"}>
+          <IconButton
+            unstyled
+            type="button"
+            aria-label="Zoom out"
+            {...roundButton}
+            disabled={z <= MIN_ZOOM}
+            onClick={() => zoomTo(z - 0.1)}
+          >
+            <FaMinus size={12} />
+          </IconButton>
 
-        <Slider.Root
-          min={0}
-          max={1000}
-          step={1}
-          value={[sliderValue]}
-          onValueChange={(details) =>
-            zoomTo(sliderToZoom(details.value[0], maxZoom))
-          }
-          flex="1"
-          minW="80px"
-          maxW="240px"
-        >
-          <Slider.Control>
-            <Slider.Track>
-              <Slider.Range bg="var(--emphasis)" />
-            </Slider.Track>
-            <Slider.Thumb index={0} borderColor="var(--emphasis)" />
-          </Slider.Control>
-        </Slider.Root>
+          <Slider.Root
+            min={0}
+            max={1000}
+            step={1}
+            value={[sliderValue]}
+            onValueChange={(details) =>
+              zoomTo(sliderToZoom(details.value[0], maxZoom))
+            }
+            flex="1"
+            minW="200px"
+            maxW="240px"
+          >
+            <Slider.Control>
+              <Slider.Track>
+                <Slider.Range bg="var(--emphasis)" />
+              </Slider.Track>
+              <Slider.Thumb index={0} borderColor="var(--emphasis)" />
+            </Slider.Control>
+          </Slider.Root>
 
-        <Button
-          unstyled
-          type="button"
-          aria-label="Zoom in"
-          {...roundButton}
-          disabled={z >= maxZoom}
-          onClick={() => zoomTo(z * 1.25)}
-        >
-          +
-        </Button>
-        <Text minW="3.5em" opacity={0.7}>
-          {Math.round(z * 100)}%
-        </Text>
+          <IconButton
+            unstyled
+            type="button"
+            aria-label="Zoom in"
+            {...roundButton}
+            disabled={z >= maxZoom}
+            onClick={() => zoomTo(z + 0.1)}
+          >
+            <FaPlus size={12} />
+          </IconButton>
+          <Text opacity={0.7}>{Math.round(z * 100)}%</Text>
+        </Flex>
+
         <Button unstyled {...textButton} onClick={() => zoomTo(1)}>
           Fit
         </Button>
-        <Button unstyled {...textButton} onClick={() => setPan((v) => !v)}>
-          {pan ? "Switch to draw" : "Switch to pan"}
-        </Button>
+
+        <Flex gap="1.5" align="center">
+          <IconButton
+            unstyled
+            type="button"
+            aria-label="Draw"
+            title="Draw"
+            aria-pressed={mode === "draw"}
+            {...roundButton}
+            bgColor={mode === "draw" ? "var(--surface)" : undefined}
+            borderColor={mode === "draw" ? "var(--emphasis)" : "var(--line)"}
+            color={mode === "draw" ? "var(--emphasis)" : undefined}
+            onClick={() => setMode("draw")}
+          >
+            <FaPen size={10} />
+          </IconButton>
+
+          <IconButton
+            unstyled
+            type="button"
+            aria-label="Erase"
+            title="Erase"
+            aria-pressed={mode === "erase"}
+            {...roundButton}
+            bgColor={mode === "erase" ? "var(--surface)" : undefined}
+            borderColor={mode === "erase" ? "var(--emphasis)" : "var(--line)"}
+            color={mode === "erase" ? "var(--emphasis)" : undefined}
+            onClick={() => setMode("erase")}
+          >
+            <FaEraser size={12} />
+          </IconButton>
+
+          <IconButton
+            unstyled
+            type="button"
+            aria-label="Pan"
+            title="Pan"
+            aria-pressed={mode === "pan"}
+            {...roundButton}
+            bgColor={mode === "pan" ? "var(--surface)" : undefined}
+            borderColor={mode === "pan" ? "var(--emphasis)" : "var(--line)"}
+            color={mode === "pan" ? "var(--emphasis)" : undefined}
+            onClick={() => setMode("pan")}
+          >
+            <FaHand size={12} />
+          </IconButton>
+        </Flex>
+
         <Text ml="auto" opacity={0.7} minW="9em" textAlign="right">
           <chakra.span ref={hover} />
         </Text>
@@ -558,8 +636,13 @@ export function GridCanvas({
               width: vp.w,
               height: vp.h,
               color: "var(--foreground)",
-              touchAction: pan ? "pan-x pan-y" : "none",
-              cursor: pan ? "grab" : "crosshair",
+              touchAction: mode === "pan" ? "pan-x pan-y" : "none",
+              cursor:
+                mode === "pan"
+                  ? "grab"
+                  : mode === "erase"
+                    ? "cell"
+                    : "crosshair",
             }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}

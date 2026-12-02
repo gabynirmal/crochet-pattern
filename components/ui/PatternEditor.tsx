@@ -1,6 +1,17 @@
 "use client";
 
-import { Box, Button, Flex, Grid, Input, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  Flex,
+  Grid,
+  Input,
+  Text,
+  ColorPicker,
+  HStack,
+  Portal,
+  parseColor,
+} from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -17,6 +28,7 @@ import { GridCanvas } from "./GridCanvas";
 import { PatternInstructions } from "./PatternInstructions";
 
 const textButton = {
+  cursor: "pointer",
   fontWeight: "medium",
   textDecoration: "underline",
   textDecorationColor: "var(--emphasis)",
@@ -240,14 +252,14 @@ export function PatternEditor({ id }: { id?: string }) {
   };
 
   return (
-    <Flex direction="column" gap={{ base: "8", md: "10" }}>
+    <Flex direction="column" gap={{ base: "8", lg: "10" }}>
       <Grid
-        gridTemplateColumns={{ base: "1fr", md: "280px minmax(0, 1fr)" }}
-        gap={{ base: "6", md: "8" }}
+        gridTemplateColumns={{ base: "1fr", lg: "280px minmax(0, 1fr)" }}
+        gap={{ base: "6", lg: "8" }}
         alignItems="start"
       >
         {/* ---------- Tools (left) ---------- */}
-        <Flex direction="column" gap="6" order={{ base: 2, md: 1 }} minW="0">
+        <Flex direction="column" gap="6" order={{ base: 2, lg: 1 }} minW="0">
           <Box>
             <label htmlFor="title">
               <Text fontSize="sm" mb="1" opacity={0.7}>
@@ -265,14 +277,12 @@ export function PatternEditor({ id }: { id?: string }) {
 
           <Flex gap="3">
             <DimInput
-              key={p.width}
               id="width"
               label="Stitches wide"
               value={p.width}
               onCommit={(n) => changeDims(n, p.height)}
             />
             <DimInput
-              key={p.height}
               id="height"
               label="Rows tall"
               value={p.height}
@@ -295,6 +305,7 @@ export function PatternEditor({ id }: { id?: string }) {
                 <Button
                   unstyled
                   key={i}
+                  cursor="pointer"
                   aria-label={`${c.name}, ${c.hex}`}
                   aria-pressed={tool === i + 1}
                   boxSize="28px"
@@ -308,32 +319,47 @@ export function PatternEditor({ id }: { id?: string }) {
                   onClick={() => setTool(i + 1)}
                 />
               ))}
-              {p.palette.length < MAX_COLORS && (
-                <Button
-                  unstyled
-                  aria-label="Add a color"
-                  {...textButton}
-                  fontSize="sm"
-                  onClick={addColor}
-                >
-                  Add
-                </Button>
-              )}
-            </Flex>
-            <Flex mt="3" align="center" gap="3">
-              <Input
+              <Button
                 unstyled
-                type="color"
-                aria-label="Change selected color"
-                value={selected.hex}
-                onChange={(e) => updateColor({ hex: e.target.value })}
-                boxSize="36px"
-                flexShrink={0}
-                p="0"
-                border="none"
-                bg="transparent"
-                cursor="pointer"
-              />
+                aria-label="Add a color"
+                {...textButton}
+                fontSize="sm"
+                onClick={addColor}
+                disabled={p.palette.length >= MAX_COLORS}
+              >
+                Add
+              </Button>
+            </Flex>
+            <Flex mt="8" gap="3" direction="column">
+              <ColorPicker.Root
+                value={parseColor(selected.hex)}
+                size="md"
+                onValueChange={(e) => updateColor({ hex: e.valueAsString })}
+              >
+                <ColorPicker.HiddenInput />
+                <ColorPicker.Label>
+                  {" "}
+                  <Text fontWeight={400} fontSize="sm" mb="2" opacity={0.7}>
+                    Edit color
+                  </Text>
+                </ColorPicker.Label>
+                <ColorPicker.Control>
+                  <ColorPicker.Input {...fieldProps} />
+                  <ColorPicker.Trigger />
+                </ColorPicker.Control>
+                <Portal>
+                  <ColorPicker.Positioner>
+                    <ColorPicker.Content>
+                      <ColorPicker.Area />
+                      <HStack>
+                        <ColorPicker.EyeDropper size="xs" variant="outline" />
+                        <ColorPicker.Sliders />
+                      </HStack>
+                    </ColorPicker.Content>
+                  </ColorPicker.Positioner>
+                </Portal>
+              </ColorPicker.Root>
+
               <Input
                 unstyled
                 aria-label="Yarn color name"
@@ -437,13 +463,13 @@ export function PatternEditor({ id }: { id?: string }) {
         {/* ---------- Grid (right) ---------- */}
         <Flex
           direction="column"
-          order={{ base: 1, md: 2 }}
-          position={{ base: "static", md: "sticky" }}
+          order={{ base: 1, lg: 2 }}
+          position={{ base: "static", lg: "sticky" }}
           top="4"
-          h={{ base: "75dvh", md: "calc(100dvh - 9rem)" }}
+          h={{ base: "75dvh", lg: "calc(100dvh - 9rem)" }}
           minH="420px"
           minW="0"
-          p={{ base: 2, md: 3 }}
+          p={{ base: 2, lg: 3 }}
           borderRadius="22px"
           bgColor="var(--surface)"
           border="1px solid var(--line)"
