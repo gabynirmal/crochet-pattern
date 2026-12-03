@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Button, Flex, Text, chakra } from "@chakra-ui/react";
+import { Box, Button, Checkbox, Flex, Text, chakra } from "@chakra-ui/react";
 import { useMemo, useState, useDeferredValue } from "react";
 import {
   buildInstructions,
@@ -27,11 +27,18 @@ export function PatternInstructions({
   leftHanded?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
+  const [completedRows, setCompletedRows] = useState<Record<number, boolean>>(
+    {},
+  );
   const shown = useDeferredValue(pattern);
   const rows = useMemo(
     () => buildInstructions(shown, leftHanded),
     [shown, leftHanded],
   );
+
+  const toggleRow = (rowNum: number, checked: boolean) => {
+    setCompletedRows((prev) => ({ ...prev, [rowNum]: checked }));
+  };
 
   const copy = async () => {
     try {
@@ -48,13 +55,7 @@ export function PatternInstructions({
   return (
     <Flex direction="column" gap="8">
       <Box>
-        <Flex
-          justify="space-between"
-          align="baseline"
-          gap="4"
-          wrap="wrap"
-          mb="2"
-        >
+        <Flex justify="space-between" align="baseline" gap="4" mb="2">
           <Text fontWeight="semibold" color="var(--emphasis)">
             Row-by-row instructions
           </Text>
@@ -70,29 +71,48 @@ export function PatternInstructions({
           listStyleType="none"
           m="0"
           p="0"
-          maxH="420px"
+          maxH="680px"
           overflowY="auto"
           border="1px solid var(--line)"
           borderRadius="14px"
           bgColor="var(--surface)"
         >
-          {rows.map((r) => (
-            <chakra.li
-              key={r.row}
-              px="4"
-              py="3"
-              borderBottom="1px solid var(--line)"
-              _last={{ borderBottom: "none" }}
-            >
-              <Text fontWeight="medium">
-                Row {r.row}{" "}
-                <chakra.span fontWeight="normal" opacity={0.6} fontSize="sm">
-                  ({r.direction})
-                </chakra.span>
-              </Text>
-              <Text fontSize="sm">{describeRuns(shown, r.runs)}</Text>
-            </chakra.li>
-          ))}
+          {rows.map((r) => {
+            const done = Boolean(completedRows[r.row]);
+            return (
+              <Flex key={r.row} gap="4" px="4" py="3">
+                <Checkbox.Root
+                  checked={done}
+                  onCheckedChange={(e) => toggleRow(r.row, Boolean(e.checked))}
+                >
+                  <Checkbox.HiddenInput />
+                  <Checkbox.Control
+                    bg={done ? "var(--emphasis)" : ""}
+                    borderColor={done ? "var(--background)" : ""}
+                    borderRadius="sm"
+                  />
+                </Checkbox.Root>
+                <chakra.li
+                  borderBottom="1px solid var(--line)"
+                  _last={{ borderBottom: "none" }}
+                  opacity={done ? 0.5 : 1}
+                  textDecoration={done ? "line-through" : "none"}
+                >
+                  <Text fontWeight="medium">
+                    Row {r.row}{" "}
+                    <chakra.span
+                      fontWeight="normal"
+                      opacity={0.6}
+                      fontSize="sm"
+                    >
+                      ({r.direction})
+                    </chakra.span>
+                  </Text>
+                  <Text fontSize="sm">{describeRuns(shown, r.runs)}</Text>
+                </chakra.li>
+              </Flex>
+            );
+          })}
         </chakra.ol>
       </Box>
     </Flex>

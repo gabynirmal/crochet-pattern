@@ -189,3 +189,62 @@ export function drawPattern(
     }
   }
 }
+
+export function rgbToHex(r: number, g: number, b: number) {
+  const toHex = (n: number) =>
+    Math.max(0, Math.min(255, Math.round(n)))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+export async function sampleImageColor(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not load image"));
+      el.src = url;
+    });
+
+    const maxSide = 120;
+    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+
+    const cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return "#888888";
+
+    ctx.drawImage(img, 0, 0, w, h);
+
+    // Sample the center 40% region to focus on the yarn subject rather than edges.
+    const x0 = Math.floor(w * 0.3);
+    const y0 = Math.floor(h * 0.3);
+    const sw = Math.max(1, Math.floor(w * 0.4));
+    const sh = Math.max(1, Math.floor(h * 0.4));
+    const { data } = ctx.getImageData(x0, y0, sw, sh);
+
+    let rSum = 0;
+    let gSum = 0;
+    let bSum = 0;
+    let count = 0;
+
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3];
+      if (a < 128) continue;
+      rSum += data[i];
+      gSum += data[i + 1];
+      bSum += data[i + 2];
+      count++;
+    }
+
+    if (!count) return "#888888";
+    return rgbToHex(rSum / count, gSum / count, bSum / count);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

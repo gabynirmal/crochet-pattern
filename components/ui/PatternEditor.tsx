@@ -24,6 +24,7 @@ import {
   type Pattern,
 } from "@/lib/pattern";
 import { getPattern, savePattern } from "@/lib/storage";
+import { sampleImageColor } from "@/lib/pattern";
 import { GridCanvas } from "./GridCanvas";
 import { PatternInstructions } from "./PatternInstructions";
 
@@ -162,6 +163,35 @@ export function PatternEditor({ id }: { id?: string }) {
     apply(future[0]);
     setFuture((f) => f.slice(1));
   };
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        if (!past.length) return;
+        e.preventDefault();
+        undo();
+      } else if ((key === "z" && e.shiftKey) || key === "y") {
+        if (!future.length) return;
+        e.preventDefault();
+        redo();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [past.length, future.length, undo, redo]);
 
   // One paint stroke = one undo step.
   const commitCells = (cells: number[]) => {
@@ -251,6 +281,30 @@ export function PatternEditor({ id }: { id?: string }) {
     el.focus({ preventScroll: true });
   };
 
+  const yarnInputRef = useRef<HTMLInputElement>(null);
+
+  const addColorFromPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow re-uploading the same file later
+    if (!file || p.palette.length >= MAX_COLORS) return;
+
+    try {
+      const hex = await sampleImageColor(file);
+      const baseName = file.name.replace(/\.[^.]+$/, "").trim();
+      const name = baseName || `Color ${p.palette.length + 1}`;
+      const nextIndex = p.palette.length + 1;
+
+      setP((cur) => ({
+        ...cur,
+        palette: [...cur.palette, { name, hex }],
+      }));
+      setTool(nextIndex);
+      setStatus(`Added ${name} (${hex}) from photo.`);
+    } catch {
+      setStatus("Couldn’t read that image.");
+    }
+  };
+
   return (
     <Flex direction="column" gap={{ base: "8", lg: "10" }}>
       <Grid
@@ -328,6 +382,24 @@ export function PatternEditor({ id }: { id?: string }) {
                 disabled={p.palette.length >= MAX_COLORS}
               >
                 Add
+              </Button>
+              <input
+                ref={yarnInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={addColorFromPhoto}
+                style={{ display: "none" }}
+              />
+              <Button
+                unstyled
+                aria-label="Add color from yarn photo"
+                {...textButton}
+                fontSize="sm"
+                disabled={p.palette.length >= MAX_COLORS}
+                onClick={() => yarnInputRef.current?.click()}
+              >
+                From photo
               </Button>
             </Flex>
             <Flex mt="8" gap="3" direction="column">
@@ -489,7 +561,6 @@ export function PatternEditor({ id }: { id?: string }) {
         ref={instructionsRef}
         id="instructions"
         tabIndex={-1}
-        maxW="900px"
         scrollMarginTop="4"
         _focus={{ outline: "none" }}
       >
